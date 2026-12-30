@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Only security updates (limit 0 turns off routine version bumps), bundled into one PR.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ['*']

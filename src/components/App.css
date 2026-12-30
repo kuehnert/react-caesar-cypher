@@ -1,3 +1,18 @@
+/* Semantic UI sets 14px on html and a white background; keep the look the app always had. */
+html {
+  font-size: 16px;
+}
+
+body {
+  background: #fafaf9;
+}
+
 #root {
-  padding-top: 20px;
+  padding: 20px 0;
+}
+
+h2 {
+  margin: 1rem 0;
+  font-size: 18px;
+  font-weight: 400;
 }
