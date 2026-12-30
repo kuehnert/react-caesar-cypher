@@ -1,8 +1,16 @@
-import React, { Component } from 'react';
-import { Chart, Slider, Textarea, Dataset } from 'react-rainbow-components';
+import { Component } from 'react';
+import { BarElement, CategoryScale, Chart, Legend, LinearScale, Tooltip } from 'chart.js';
+import { Bar } from 'react-chartjs-2';
 import { caesar, clean, format, makeHistogram, standardDeviation, random } from '../utils/caesar';
 import puzzles from '../utils/puzzles';
 import './Caesar.css';
+
+Chart.register(BarElement, CategoryScale, Legend, LinearScale, Tooltip);
+
+const chartOptions = {
+  animation: false,
+  plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } },
+};
 
 export default class Caesar extends Component {
   constructor(props, context) {
@@ -72,30 +80,6 @@ export default class Caesar extends Component {
     this.setState({ shift: parseInt(event.target.value, 10) }, this.encryptMessage);
   }
 
-  renderHistogram() {
-    const { alphabet, histogram } = this.state;
-
-    return (
-      <table>
-        <thead>
-          <tr>
-            {alphabet.map(e => (
-              <th key={e}>{e}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            {histogram.map((e, i) => (
-              // eslint-disable-next-line react/no-array-index-key
-              <td key={i}>{e.toFixed(2)}</td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
-    );
-  }
-
   render() {
     const { alphabet, message, encoded, histogram, shift, stdv } = this.state;
 
@@ -105,23 +89,32 @@ export default class Caesar extends Component {
 
         <h2>Message</h2>
         <div className="ui segment">
-          <Textarea
-            id="example-textarea-1"
-            label="Secret Message"
+          <label className="field-label" htmlFor="message">
+            Secret Message
+          </label>
+          <textarea
+            id="message"
             rows={5}
             value={message}
             placeholder="Secret message here"
             onChange={this.handleChangeMessage}
           />
 
-          <Slider
-            label="Letter Shift"
-            value={shift}
-            min={0}
-            max={25}
-            step={1}
-            onChange={this.handleChangeShift}
-          />
+          <label className="field-label" htmlFor="shift">
+            Letter Shift
+          </label>
+          <div className="slider">
+            <input
+              id="shift"
+              type="range"
+              value={shift}
+              min={0}
+              max={25}
+              step={1}
+              onChange={this.handleChangeShift}
+            />
+            <output htmlFor="shift">{shift}</output>
+          </div>
         </div>
 
         <h2>Decrypted Message</h2>
@@ -136,26 +129,16 @@ export default class Caesar extends Component {
 
         <h2>Histogram</h2>
         <div className="ui segment">
-          <div className="">
-            <Chart
-              labels={alphabet}
-              type="bar"
-              disableAnimations
-              className="">
-              <Dataset
-                title="Message"
-                values={histogram}
-                backgroundColor="#1de9b6"
-                borderColor="#1de9b6"
-              />
-              <Dataset
-                title="German"
-                values={this.histogramGerman}
-                backgroundColor="#01b6f5"
-                borderColor="#01b6f5"
-              />
-            </Chart>
-          </div>
+          <Bar
+            options={chartOptions}
+            data={{
+              labels: alphabet,
+              datasets: [
+                { label: 'Message', data: histogram, backgroundColor: '#1de9b6' },
+                { label: 'German', data: this.histogramGerman, backgroundColor: '#01b6f5' },
+              ],
+            }}
+          />
         </div>
       </div>
     );
